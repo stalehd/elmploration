@@ -1,0 +1,9 @@
+elm-stuff/
+main.js
+
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

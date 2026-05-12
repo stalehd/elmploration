@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Elm Keyboard Demo</title>
+        <style>
+            :root {
+                color-scheme: light;
+                --bg: #f5f1e8;
+                --panel: #fffdf8;
+                --ink: #1f1f1f;
+                --muted: #6a6258;
+                --line: #d8cfc1;
+                --accent: #0d6b57;
+                --accent-soft: #dff1eb;
+                --shadow: 0 18px 40px rgba(50, 38, 20, 0.08);
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: Georgia, "Times New Roman", serif;
+                color: var(--ink);
+                background:
+                    radial-gradient(circle at top left, #fff9ec 0, transparent 32%),
+                    linear-gradient(180deg, #f3eee2 0%, var(--bg) 100%);
+            }
+
+            main {
+                width: min(1180px, calc(100% - 2rem));
+                margin: 0 auto;
+                padding: 2rem 0 3rem;
+            }
+
+            .hero {
+                padding: 1.5rem 0 2rem;
+            }
+
+            .eyebrow {
+                margin: 0 0 0.5rem;
+                color: var(--accent);
+                font-size: 0.8rem;
+                font-weight: 700;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+            }
+
+            h1,
+            h2,
+            h3 {
+                font-weight: 600;
+                line-height: 1.1;
+            }
+
+            h1 {
+                max-width: 12ch;
+                margin: 0;
+                font-size: clamp(2.6rem, 6vw, 5rem);
+            }
+
+            .hero p {
+                max-width: 60ch;
+                margin: 1rem 0 0;
+                font-size: 1.05rem;
+                line-height: 1.6;
+                color: var(--muted);
+            }
+
+            .layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.9fr);
+                gap: 1.5rem;
+                align-items: start;
+            }
+
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 24px;
+                box-shadow: var(--shadow);
+            }
+
+            .article {
+                padding: 1.5rem;
+            }
+
+            .article section + section {
+                margin-top: 1.5rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid var(--line);
+            }
+
+            .article p,
+            .article li {
+                line-height: 1.65;
+                color: var(--muted);
+            }
+
+            .article ul,
+            .article ol {
+                margin: 0.75rem 0 0;
+                padding-left: 1.25rem;
+            }
+
+            .article code {
+                font-family: "SFMono-Regular", Consolas, monospace;
+                font-size: 0.95em;
+                padding: 0.1rem 0.35rem;
+                background: #f4efe6;
+                border-radius: 999px;
+                color: #7a3326;
+            }
+
+            .techniques {
+                display: grid;
+                gap: 0.9rem;
+                margin-top: 1rem;
+            }
+
+            .technique {
+                padding: 1rem;
+                background: #fcf8ef;
+                border: 1px solid #ece1cf;
+                border-radius: 18px;
+            }
+
+            .technique h3,
+            .demo-shell h2 {
+                margin: 0 0 0.35rem;
+            }
+
+            .flow {
+                margin-top: 1rem;
+                padding: 1rem;
+                background: #f7f2e8;
+                border: 1px dashed #c7b89f;
+                border-radius: 18px;
+            }
+
+            .demo-shell {
+                padding: 1.25rem;
+                position: sticky;
+                top: 1rem;
+            }
+
+            .demo-shell p {
+                margin-top: 0;
+                color: var(--muted);
+                line-height: 1.55;
+            }
+
+            .demo {
+                min-height: 480px;
+                padding: 0.5rem;
+                background: linear-gradient(180deg, #fffef9 0%, #f9f4ea 100%);
+                border: 1px solid var(--line);
+                border-radius: 18px;
+            }
+
+            @media (max-width: 920px) {
+                .layout {
+                    grid-template-columns: 1fr;
+                }
+
+                .demo-shell {
+                    position: static;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <section class="hero">
+                <p class="eyebrow">Elm SPA Notes</p>
+                <h1>How this keyboard demo is wired</h1>
+                <p>
+                    This page explains the structure and event flow used in the project.
+                    The live Elm app is mounted on the right, while the notes below describe
+                    how keyboard input, paste events, routing, and page-local messages work together.
+                </p>
+            </section>
+
+            <section class="layout">
+                <article class="card article">
+                    <section>
+                        <h2>Techniques used</h2>
+                        <div class="techniques">
+                            <div class="technique">
+                                <h3>1. Root module plus page modules</h3>
+                                <p>
+                                    <code>Main.elm</code> owns shared state like the active page and typed-text
+                                    buffer. <code>Page1.elm</code>, <code>Page2.elm</code>, and <code>Page3.elm</code>
+                                    each own a page-local <code>Model</code>, <code>Msg</code>, <code>update</code>,
+                                    and <code>view</code>.
+                                </p>
+                            </div>
+                            <div class="technique">
+                                <h3>2. Ports for browser-only input</h3>
+                                <p>
+                                    JavaScript listens for browser <code>keydown</code> and <code>paste</code>
+                                    events, then forwards simplified values into Elm through the
+                                    <code>keyPressed</code> and <code>textPasted</code> ports.
+                                </p>
+                            </div>
+                            <div class="technique">
+                                <h3>3. Buffered typing</h3>
+                                <p>
+                                    Typed characters update the shared <code>draft</code> string in
+                                    <code>Main.elm</code>. That text stays buffered until Enter is pressed,
+                                    which turns the buffer into a page event.
+                                </p>
+                            </div>
+                            <div class="technique">
+                                <h3>4. Page-local message handling</h3>
+                                <p>
+                                    Each page defines its own messages such as <code>Increment</code> and
+                                    <code>TextEntered String</code>. The root module wraps them as
+                                    <code>Page1Msg</code>, <code>Page2Msg</code>, and <code>Page3Msg</code>
+                                    so Elm can route them cleanly with <code>Html.map</code>.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2>Event flow</h2>
+                        <div class="flow">
+                            <ol>
+                                <li>The browser captures keyboard or paste activity in JavaScript.</li>
+                                <li>JavaScript sends normalized data through an Elm port.</li>
+                                <li><code>Main.elm</code> receives that data as <code>KeyPressed</code> or <code>TextPasted</code>.</li>
+                                <li>Regular typed characters append to the shared <code>draft</code> buffer.</li>
+                                <li>Pressing Enter dispatches <code>TextEntered draft</code> to the active page and clears the buffer.</li>
+                                <li>Pasting dispatches <code>TextEntered pastedText</code> directly to the active page.</li>
+                                <li>Clicking a page button sends that page’s own <code>Increment</code> message.</li>
+                                <li>The active page updates its local counter and event log, then the UI rerenders.</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2>Why the split is useful</h2>
+                        <ul>
+                            <li>Page behavior stays local, so each page can grow independently.</li>
+                            <li>The root module only coordinates routing and shared input concerns.</li>
+                            <li>The event log shows exactly which page handled the final message.</li>
+                            <li>The JavaScript side stays thin and only translates browser events into Elm-friendly values.</li>
+                        </ul>
+                    </section>
+                </article>
+
+                <aside class="card demo-shell">
+                    <h2>Live app</h2>
+                    <p>
+                        Type on the keyboard, press Enter, paste some text, switch pages,
+                        and click Increment to see the event flow described on the left.
+                    </p>
+                    <div id="app" class="demo"></div>
+                </aside>
+            </section>
+        </main>
+
+        <script src="main.js"></script>
+        <script>
+            const app = Elm.Main.init({
+                node: document.getElementById("app")
+            });
+
+            document.addEventListener("keydown", function (event) {
+                const tagName = document.activeElement && document.activeElement.tagName;
+                const isEditable =
+                    tagName === "INPUT" ||
+                    tagName === "TEXTAREA" ||
+                    (document.activeElement && document.activeElement.isContentEditable);
+
+                if (isEditable || event.ctrlKey || event.metaKey || event.altKey) {
+                    return;
+                }
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    app.ports.keyPressed.send("__ENTER__");
+                    return;
+                }
+
+                if (event.key === "Backspace") {
+                    event.preventDefault();
+                    app.ports.keyPressed.send("__BACKSPACE__");
+                    return;
+                }
+
+                if (event.key.length === 1) {
+                    app.ports.keyPressed.send(event.key);
+                }
+            });
+
+            document.addEventListener("paste", function (event) {
+                const pastedText = event.clipboardData.getData("text");
+
+                if (pastedText) {
+                    event.preventDefault();
+                    app.ports.textPasted.send(pastedText);
+                }
+            });
+        </script>
+    </body>
+</html>
